@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coffee Chat #2 · Year-End 2026 English Study</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Lora for cozy café reading feel -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Lora', 'Georgia', 'serif'],
+          },
+          colors: {
+            cafe: {
+              50: '#faf7f2',
+              100: '#f3ede2',
+              200: '#e6d8c3',
+              300: '#d5bd9c',
+              400: '#c19a6b',
+              500: '#a97b4f',
+              600: '#8f6340',
+              700: '#724d34',
+              800: '#5d402d',
+              900: '#2c1e16',
+              950: '#1a120d',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom scrollbar & smooth transitions */
+    body {
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .vocab-term {
+      border-bottom: 2px dotted #c19a6b;
+      background-color: rgba(193, 154, 107, 0.14);
+      padding: 0 3px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-weight: 500;
+    }
+    .vocab-term:hover, .vocab-term:active {
+      background-color: rgba(193, 154, 107, 0.3);
+      border-bottom-style: solid;
+    }
+    .dark .vocab-term {
+      border-bottom-color: #d5bd9c;
+      background-color: rgba(213, 189, 156, 0.15);
+    }
+    .dark .vocab-term:hover, .dark .vocab-term:active {
+      background-color: rgba(213, 189, 156, 0.3);
+    }
+    /* Active audio reading highlight */
+    .speaking-turn {
+      ring: 2px solid #c19a6b;
+      box-shadow: 0 0 0 2px #c19a6b, 0 10px 25px -5px rgba(169, 123, 79, 0.2);
+      transform: translateY(-1px);
+    }
+    /* Flashcard 3D flip */
+    .flashcard-inner {
+      transition: transform 0.5s;
+      transform-style: preserve-3d;
+    }
+    .flashcard.flipped .flashcard-inner {
+      transform: rotateY(180deg);
+    }
+    .flashcard-front, .flashcard-back {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flashcard-back {
+      transform: rotateY(180deg);
+    }
+  </style>
+</head>
+<body class="bg-cafe-50 text-cafe-900 dark:bg-cafe-950 dark:text-cafe-100 min-h-screen antialiased selection:bg-cafe-300 selection:text-cafe-900">
+
+  <!-- Reading Progress Bar -->
+  <div class="fixed top-0 left-0 right-0 z-50 h-1 bg-cafe-200/70 dark:bg-cafe-800/70">
+    <div id="progressBar" class="h-full bg-gradient-to-r from-cafe-400 to-amber-500 w-0 transition-all duration-150"></div>
+  </div>
+
+  <!-- Sticky Top Navbar -->
+  <header class="sticky top-1 z-40 mx-auto max-w-4xl px-3 sm:px-4">
+    <div class="backdrop-blur-md bg-white/85 dark:bg-cafe-900/85 border border-cafe-200/80 dark:border-cafe-800 rounded-2xl shadow-sm px-3 py-2.5 flex items-center justify-between gap-2">
+      <!-- Brand -->
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cafe-400 to-cafe-700 text-white flex items-center justify-center shadow-sm shrink-0 text-lg">
+          ☕
+        </div>
+        <div class="truncate">
+          <h1 class="text-sm sm:text-base font-bold leading-tight truncate">Coffee Chat #2</h1>
+          <p class="text-[11px] text-cafe-600 dark:text-cafe-300 leading-tight truncate">Dec 30, 2026 · Year-End Special</p>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Font size -->
+        <div class="flex items-center bg-cafe-100 dark:bg-cafe-800 rounded-xl p-0.5">
+          <button id="fontDecBtn" title="Smaller text" class="px-2 py-1 text-xs font-semibold rounded-lg hover:bg-white dark:hover:bg-cafe-700 transition">A-</button>
+          <button id="fontIncBtn" title="Larger text" class="px-2 py-1 text-xs font-semibold rounded-lg hover:bg-white dark:hover:bg-cafe-700 transition">A+</button>
+        </div>
+        <!-- Theme Toggle -->
+        <button id="themeToggle" title="Toggle Dark/Light Mode" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-cafe-100 dark:bg-cafe-800 hover:bg-cafe-200 dark:hover:bg-cafe-700 flex items-center justify-center transition text-sm">
+          <span id="themeIcon">🌙</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-3xl mx-auto px-3 sm:px-6 pt-5 pb-24">
+
+    <!-- Hero / Scene Card -->
+    <section class="bg-gradient-to-br from-cafe-100 to-white dark:from-cafe-900 dark:to-cafe-900/60 border border-cafe-200/80 dark:border-cafe-800 rounded-3xl p-5 sm:p-6 shadow-sm mb-5">
+      <div class="flex flex-wrap items-center gap-2 mb-3">
+        <span class="px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide rounded-full bg-cafe-200/80 dark:bg-cafe-800 text-cafe-800 dark:text-cafe-200">
+          December 30, 2026
+        </span>
+        <span class="px-2.5 py-1 text-[11px] font-semibold rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200">
+          Level: B2 – C1
+        </span>
+        <span class="px-2.5 py-1 text-[11px] font-semibold rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-200">
+          15 Idioms &amp; Terms
+        </span>
+      </div>
+      <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-cafe-900 dark:text-cafe-50 mb-2">
+        Wrapping Up 2026: Tech, Climate, Space &amp; Fresh Starts
+      </h2>
+      <p class="text-sm text-cafe-700 dark:text-cafe-300 leading-relaxed mb-4">
+        <em>Setting:</em> A warm neighborhood café on the second-to-last day of 2026. Rain taps softly on the window as <strong>Daniel</strong> (tech &amp; markets analyst) and <strong>Clara</strong> (international affairs journalist) reflect on a whirlwind year and look ahead to 2027.
+      </p>
+
+      <!-- Action Toolbar -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="playAllBtn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-cafe-700 hover:bg-cafe-800 text-white text-sm font-medium shadow-sm transition active:scale-95">
+          <span id="playAllIcon">▶️</span>
+          <span id="playAllLabel">Listen Full Chat</span>
+        </button>
+        <button id="toggleHintsBtn" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white dark:bg-cafe-800 border border-cafe-200 dark:border-cafe-700 hover:bg-cafe-50 dark:hover:bg-cafe-700 text-sm font-medium transition active:scale-95">
+          <span>💡</span>
+          <span id="hintsLabel">Show Spanish Hints</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <div class="flex items-center gap-1.5 bg-cafe-100/90 dark:bg-cafe-900 p-1.5 rounded-2xl mb-5 border border-cafe-200/60 dark:border-cafe-800">
+      <button data-tab="dialogue" class="tab-btn flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition bg-white dark:bg-cafe-800 text-cafe-900 dark:text-white shadow-sm">
+        💬 Dialogue
+      </button>
+      <button data-tab="glossary" class="tab-btn flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition text-cafe-600 dark:text-cafe-300 hover:text-cafe-900 dark:hover:text-white">
+        📚 Glossary (15)
+      </button>
+      <button data-tab="quiz" class="tab-btn flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition text-cafe-600 dark:text-cafe-300 hover:text-cafe-900 dark:hover:text-white">
+        ✅ Quiz (5)
+      </button>
+    </div>
+
+    <!-- TAB 1: DIALOGUE -->
+    <section id="tab-dialogue" class="space-y-4">
+      <p class="text-xs text-cafe-600 dark:text-cafe-400 px-1 flex items-center gap-1.5">
+        <span>👆</span> Tap any <span class="vocab-term text-xs">highlighted phrase</span> for its definition, pronunciation &amp; Spanish translation.
+      </p>
+      <div id="dialogueContainer" class="space-y-4 text-base sm:text-[17px] leading-relaxed">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- TAB 2: VOCABULARY GLOSSARY -->
+    <section id="tab-glossary" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+        <div>
+          <h3 class="text-lg font-bold">Vocabulary &amp; Idioms</h3>
+          <p class="text-xs text-cafe-600 dark:text-cafe-400">Tap any card to flip between English and Spanish.</p>
+        </div>
+        <button id="flipAllBtn" class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-cafe-200/80 dark:bg-cafe-800 hover:bg-cafe-300 dark:hover:bg-cafe-700 transition">
+          Flip All Cards
+        </button>
+      </div>
+      <div id="glossaryGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- TAB 3: COMPREHENSION QUIZ -->
+    <section id="tab-quiz" class="hidden space-y-4">
+      <div class="bg-white dark:bg-cafe-900 border border-cafe-200/80 dark:border-cafe-800 rounded-3xl p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="text-lg font-bold">Comprehension Check</h3>
+            <p class="text-xs text-cafe-600 dark:text-cafe-400">Test your understanding of Daniel &amp; Clara's chat.</p>
+          </div>
+          <span id="quizScoreBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-cafe-100 dark:bg-cafe-800 text-cafe-800 dark:text-cafe-200">
+            0 / 5
+          </span>
+        </div>
+        <div id="quizContainer" class="space-y-5">
+          <!-- Populated by JS -->
+        </div>
+        <div class="mt-6 flex items-center justify-between gap-3">
+          <button id="resetQuizBtn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-cafe-100 dark:bg-cafe-800 hover:bg-cafe-200 dark:hover:bg-cafe-700 transition">
+            ↺ Reset Quiz
+          </button>
+          <p id="quizFeedback" class="text-xs font-medium text-cafe-600 dark:text-cafe-300"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Slide-Up Vocab Tooltip / Bottom Sheet Modal -->
+  <div id="vocabModalBackdrop" class="fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="vocabModal" class="w-full sm:max-w-md bg-white dark:bg-cafe-900 border-t sm:border border-cafe-200 dark:border-cafe-700 rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl transform transition-transform">
+      <div class="flex items-start justify-between gap-3 mb-2">
+        <div>
+          <span id="modalCategory" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cafe-100 dark:bg-cafe-800 text-cafe-700 dark:text-cafe-300">Idiom</span>
+          <h4 id="modalTerm" class="font-serif text-2xl font-semibold text-cafe-900 dark:text-white mt-1.5">Term</h4>
+          <p id="modalPhonetic" class="text-xs text-cafe-500 dark:text-cafe-400 font-mono">/phonetic/</p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="modalSpeakBtn" title="Hear pronunciation" class="w-9 h-9 rounded-xl bg-cafe-100 dark:bg-cafe-800 hover:bg-cafe-200 dark:hover:bg-cafe-700 flex items-center justify-center transition">
+            🔊
+          </button>
+          <button id="modalCloseBtn" title="Close" class="w-9 h-9 rounded-xl bg-cafe-100 dark:bg-cafe-800 hover:bg-cafe-200 dark:hover:bg-cafe-700 flex items-center justify-center text-sm font-bold transition">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-3 mt-4 text-sm">
+        <div class="p-3 rounded-2xl bg-cafe-50 dark:bg-cafe-800/60">
+          <p class="text-[11px] font-semibold uppercase tracking-wide text-cafe-500 dark:text-cafe-400 mb-0.5">English Meaning</p>
+          <p id="modalDef" class="text-cafe-900 dark:text-cafe-100 leading-relaxed"></p>
+        </div>
+        <div class="p-3 rounded-2xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200/60 dark:border-amber-800/40">
+          <p class="text-[11px] font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-300 mb-0.5">Spanish Translation</p>
+          <p id="modalEs" class="font-semibold text-amber-950 dark:text-amber-100"></p>
+        </div>
+        <div class="text-xs text-cafe-600 dark:text-cafe-300 italic px-1">
+          <strong class="not-italic text-cafe-800 dark:text-cafe-200">Example:</strong> <span id="modalExample"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Script -->
+  <script>
+    // ==============================
+    // 1. VOCABULARY DATA (15 Terms)
+    // ==============================
+    const VOCAB = {
+      "wrap up": {
+        term: "wrap up",
+        category: "Phrasal Verb",
+        phonetic: "/ræp ʌp/",
+        def: "To bring something to a conclusion; to finish or complete a task or period of time.",
+        es: "Cerrar, concluir, dar por terminado",
+        example: "Let's wrap up this meeting before five o'clock."
+      },
+      "rollercoaster": {
+        term: "rollercoaster",
+        category: "Metaphor / Noun",
+        phonetic: "/ˈroʊ.lərˌkoʊ.stər/",
+        def: "A situation characterized by sudden, intense ups and downs or emotional highs and lows.",
+        es: "Montaña rusa (de emociones o cambios bruscos)",
+        example: "The global stock market has been a rollercoaster all year."
+      },
+      "double-edged sword": {
+        term: "double-edged sword",
+        category: "Idiom",
+        phonetic: "/ˌdʌb.əl ˈɛdʒd sɔːrd/",
+        def: "Something that has both favorable and unfavorable consequences; both an advantage and a drawback.",
+        es: "Arma de doble filo",
+        example: "Working with autonomous AI is a double-edged sword for junior developers."
+      },
+      "silver bullet": {
+        term: "silver bullet",
+        category: "Idiom",
+        phonetic: "/ˈsɪl.vər ˈbʊl.ɪt/",
+        def: "A simple, seemingly magical solution to a complex or difficult problem.",
+        es: "Solución mágica / remedio infalible",
+        example: "Technology alone isn't a silver bullet for the climate crisis."
+      },
+      "tip of the iceberg": {
+        term: "tip of the iceberg",
+        category: "Idiom",
+        phonetic: "/tɪp əv ði ˈaɪs.bɜːrɡ/",
+        def: "Only a small, visible part of a much larger, hidden problem or situation.",
+        es: "La punta del iceberg",
+        example: "Those software glitches are just the tip of the iceberg."
+      },
+      "take a toll": {
+        term: "take a toll",
+        category: "Idiom",
+        phonetic: "/teɪk ə toʊl/",
+        def: "To have a serious, negative effect on someone or something over time (health, economy, etc.).",
+        es: "Pasar factura, causar estragos",
+        example: "Months of extreme heat began to take a toll on local harvests."
+      },
+      "status quo": {
+        term: "status quo",
+        category: "Latin Expression",
+        phonetic: "/ˌsteɪ.təs ˈkwoʊ/",
+        def: "The existing state of affairs, especially regarding social, political, or economic issues.",
+        es: "El estado actual de las cosas (statu quo)",
+        example: "Diplomats struggled to move beyond the status quo at the summit."
+      },
+      "hit close to home": {
+        term: "hit close to home",
+        category: "Idiom",
+        phonetic: "/hɪt kloʊs tə hoʊm/",
+        def: "To affect someone personally or emotionally; to feel very real and relevant to one's own life.",
+        es: "Tocar de cerca, afectar personalmente",
+        example: "Rising grocery prices really hit close to home for young families."
+      },
+      "ripple effect": {
+        term: "ripple effect",
+        category: "Collocation",
+        phonetic: "/ˈrɪp.əl ɪˈfɛkt/",
+        def: "A spreading, continuing series of consequences caused by a single event or action.",
+        es: "Efecto dominó / efecto en cadena",
+        example: "A shipping delay in one port creates a ripple effect worldwide."
+      },
+      "groundbreaking": {
+        term: "groundbreaking",
+        category: "Adjective",
+        phonetic: "/ˈɡraʊndˌbreɪ.kɪŋ/",
+        def: "Innovative, pioneering, and completely new; breaking new ground in a field.",
+        es: "Innovador, revolucionario, pionero",
+        example: "Medical researchers announced a groundbreaking treatment this autumn."
+      },
+      "silver lining": {
+        term: "silver lining",
+        category: "Idiom",
+        phonetic: "/ˈsɪl.vər ˈlaɪ.nɪŋ/",
+        def: "A positive or hopeful aspect found inside an otherwise bad or difficult situation.",
+        es: "El lado positivo (en medio de una mala situación)",
+        example: "The silver lining of remote work was getting more time with family."
+      },
+      "food for thought": {
+        term: "food for thought",
+        category: "Idiom",
+        phonetic: "/fuːd fɔːr θɔːt/",
+        def: "Something that warrants serious consideration or stimulates careful thinking.",
+        es: "Algo para reflexionar / tema de análisis",
+        example: "Her article on digital privacy gave me plenty of food for thought."
+      },
+      "bounce back": {
+        term: "bounce back",
+        category: "Phrasal Verb",
+        phonetic: "/baʊns bæk/",
+        def: "To recover quickly from a setback, disappointment, or difficult period.",
+        es: "Recuperarse, reponerse rápidamente",
+        example: "Small businesses showed an amazing ability to bounce back."
+      },
+      "turn the page": {
+        term: "turn the page",
+        category: "Idiom",
+        phonetic: "/tɜːrn ðə peɪdʒ/",
+        def: "To move on from a past event or chapter and start something fresh.",
+        es: "Pasar página, empezar de nuevo",
+        example: "Everyone feels ready to turn the page as 2027 begins."
+      },
+      "stay grounded": {
+        term: "stay grounded",
+        category: "Collocation",
+        phonetic: "/steɪ ˈɡraʊn.dɪd/",
+        def: "To remain humble, sensible, realistic, and emotionally balanced despite chaos or success.",
+        es: "Mantener los pies en la tierra",
+        example: "Good friends help you stay grounded when the news feels overwhelming."
+      }
+    };
+
+    // ==============================
+    // 2. DIALOGUE DATA (Dec 30, 2026)
+    // ==============================
+    const DIALOGUE = [
+      {
+        speaker: "Clara",
+        role: "Journalist",
+        avatar: "👩🏽‍💼",
+        color: "amber",
+        text: "I can't believe it's already December 30th. It feels like we're trying to {{wrap up}} a decade instead of just one year. Honestly, Dan, 2026 has been an absolute {{rollercoaster}}—from elections and supply chain shocks to astronauts literally orbiting the Moon again.",
+        hint: "No puedo creer que ya sea 30 de diciembre. Se siente como si estuviéramos cerrando una década entera en lugar de un solo año."
+      },
+      {
+        speaker: "Daniel",
+        role: "Tech Analyst",
+        avatar: "👨🏻‍💻",
+        color: "sky",
+        text: "Tell me about it. From my side in software and markets, the biggest shift wasn't even the headlines—it was how everyday work changed overnight. This was the year agentic AI went from lab demos to actually managing workflows, debugging code, and coordinating logistics. Still, it's a {{double-edged sword}}.",
+        hint: "El mayor cambio no fueron los titulares, sino cómo el trabajo diario cambió de la noche a la mañana con la IA agéntica."
+      },
+      {
+        speaker: "Clara",
+        role: "Journalist",
+        avatar: "👩🏽‍💼",
+        color: "amber",
+        text: "Oh, definitely. People keep looking for a {{silver bullet}}—some tool that fixes productivity without disrupting jobs. When I interviewed young analysts in London and Buenos Aires this fall, most admitted that automation is exciting, yet entry-level hiring has tightened. It feels like we're only seeing the {{tip of the iceberg}}.",
+        hint: "La gente busca una solución mágica, pero las contrataciones iniciales se han reducido y parece que solo vemos la punta del iceberg."
+      },
+      {
+        speaker: "Daniel",
+        role: "Tech Analyst",
+        avatar: "👨🏻‍💻",
+        color: "sky",
+        text: "True. And you can't separate tech from energy anymore. Running massive AI data centers requires enormous power, which brings us right back to climate policy. You covered COP31 last month—did anything actually move forward?",
+        hint: "No puedes separar la tecnología de la energía; los centros de datos de IA demandan muchísimo poder eléctrico."
+      },
+      {
+        speaker: "Clara",
+        role: "Journalist",
+        avatar: "👩🏽‍💼",
+        color: "amber",
+        text: "Honestly, it was frustrating. Diplomats worked around the clock, but extreme weather events are already starting to {{take a toll}} on national budgets, so countries are fighting over who pays for the transition. In the end, most nations protected the {{status quo}} on fossil fuels instead of committing to bold deadlines.",
+        hint: "El clima extremo ya está pasando factura a los presupuestos y, al final, la mayoría protegió el statu quo."
+      },
+      {
+        speaker: "Daniel",
+        role: "Tech Analyst",
+        avatar: "👨🏻‍💻",
+        color: "sky",
+        text: "And geopolitical tensions didn't help. Whenever shipping lanes face disruptions or export rules tighten, there's an immediate {{ripple effect}} on hardware, fuel, and food prices. That's when global news stops feeling abstract and starts to {{hit close to home}}—right on everyone's monthly bill.",
+        hint: "Cada interrupción comercial genera un efecto en cadena en precios, y ahí las noticias globales te tocan de cerca en la factura mensual."
+      },
+      {
+        speaker: "Clara",
+        role: "Journalist",
+        avatar: "👩🏽‍💼",
+        color: "amber",
+        text: "Exactly. That said, I don't want our last coffee of the year to sound gloomy! If we look for the {{silver lining}}, 2026 gave us some truly inspiring moments. Watching the Artemis II crew fly around the Moon in April reminded everyone what international engineering can pull off.",
+        hint: "Si buscamos el lado positivo, 2026 nos dio momentos inspiradores como el vuelo tripulado de Artemis II alrededor de la Luna."
+      },
+      {
+        speaker: "Daniel",
+        role: "Tech Analyst",
+        avatar: "👨🏻‍💻",
+        color: "sky",
+        text: "That launch gave me chills! And right alongside space exploration, medical technology saw {{groundbreaking}} advances this year—especially AI-assisted drug discovery and faster diagnostic tools. Problems that used to take researchers ten years are now being modeled in months.",
+        hint: "Junto a la exploración espacial, la tecnología médica logró avances revolucionarios este año con ayuda de la IA."
+      },
+      {
+        speaker: "Clara",
+        role: "Journalist",
+        avatar: "👩🏽‍💼",
+        color: "amber",
+        text: "That really gives me {{food for thought}}. Maybe the lesson of 2026 is that systems and communities know how to {{bounce back}} when they adapt quickly. As we prepare to {{turn the page}} into 2027, what's your personal resolution?",
+        hint: "Tal vez la lección de 2026 es que sabemos recuperarnos al adaptarnos rápido. ¿Cuál es tu propósito para 2027?"
+      },
+      {
+        speaker: "Daniel",
+        role: "Tech Analyst",
+        avatar: "👨🏻‍💻",
+        color: "sky",
+        text: "Keep learning without burning out, read fewer doom-scrolling feeds, and spend more time having real conversations like this. Technology will keep accelerating, sure—so the best thing we can do in 2027 is {{stay grounded}}. Cheers to a calmer new year!",
+        hint: "Seguir aprendiendo sin agotarme, leer menos noticias alarmistas y mantener los pies en la tierra en 2027."
+      }
+    ];
+
+    // ==============================
+    // 3. QUIZ DATA (5 Questions)
+    // ==============================
+    const QUIZ = [
+      {
+        q: "1. What major shift in software and everyday work does Daniel highlight from 2026?",
+        options: [
+          "The decline of cloud computing",
+          "The rise of agentic AI managing real workflows",
+          "A global ban on remote working",
+          "The end of smartphone usage"
+        ],
+        answer: 1
+      },
+      {
+        q: "2. Why did Clara describe COP31 as frustrating?",
+        options: [
+          "It was canceled due to snow",
+          "Most nations protected the status quo on fossil fuels",
+          "Tech companies refused to attend",
+          "No journalists were allowed inside"
+        ],
+        answer: 1
+      },
+      {
+        q: "3. Which space milestone gave both Daniel and Clara hope in 2026?",
+        options: [
+          "The first hotel opened on Mars",
+          "The Artemis II crew flying around the Moon",
+          "A new telescope replacing the Sun",
+          "Commercial flights to Jupiter"
+        ],
+        answer: 1
+      },
+      {
+        q: "4. What does the idiom 'double-edged sword' mean in the dialogue?",
+        options: [
+          "A weapon used in ancient history",
+          "Something completely useless",
+          "Something with both advantages and drawbacks",
+          "A very expensive gadget"
+        ],
+        answer: 2
+      },
+      {
+        q: "5. What is Daniel's main personal goal heading into 2027?",
+        options: [
+          "Moving to a different continent",
+          "Buying more tech stocks",
+          "Keep learning, avoid doom-scrolling, and stay grounded",
+          "Writing a novel about politics"
+        ],
+        answer: 2
+      }
+    ];
+
+    // ==============================
+    // 4. RENDER DIALOGUE
+    // ==============================
+    let showHints = false;
+    let currentFontSize = 16;
+
+    function parseVocab(text) {
+      return text.replace(/\{\{([^}]+)\}\}/g, (_, key) => {
+        return `<button type="button" class="vocab-term" data-term="${key}">${key}</button>`;
+      });
+    }
+
+    function renderDialogue() {
+      const container = document.getElementById("dialogueContainer");
+      container.innerHTML = DIALOGUE.map((turn, idx) => {
+        const isClara = turn.speaker === "Clara";
+        const borderClass = isClara
+          ? "border-amber-200/80 dark:border-amber-900/50"
+          : "border-sky-200/80 dark:border-sky-900/50";
+        const badgeClass = isClara
+          ? "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200"
+          : "bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-200";
+
+        return `
+          <article id="turn-${idx}" class="bg-white dark:bg-cafe-900 border ${borderClass} rounded-3xl p-4 sm:p-5 shadow-sm transition-all duration-200">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-full bg-cafe-100 dark:bg-cafe-800 flex items-center justify-center text-lg shrink-0">
+                  ${turn.avatar}
+                </div>
+                <div>
+                  <span class="font-bold text-sm text-cafe-900 dark:text-white">${turn.speaker}</span>
+                  <span class="ml-1.5 px-2 py-0.5 text-[10px] font-semibold rounded-full ${badgeClass}">${turn.role}</span>
+                </div>
+              </div>
+              <button type="button" onclick="speakTurn(${idx})" title="Listen to this turn" class="px-2.5 py-1.5 rounded-xl bg-cafe-100 dark:bg-cafe-800 hover:bg-cafe-200 dark:hover:bg-cafe-700 text-xs font-medium transition active:scale-95">
+                🔊
+              </button>
+            </div>
+            <p class="dialogue-text text-cafe-800 dark:text-cafe-100 leading-relaxed" style="font-size: ${currentFontSize}px">
+              ${parseVocab(turn.text)}
+            </p>
+            <div class="spanish-hint ${showHints ? '' : 'hidden'} mt-3 pt-2.5 border-t border-dashed border-cafe-200 dark:border-cafe-800 text-xs sm:text-sm text-cafe-600 dark:text-cafe-300 italic">
+              🇪🇸 ${turn.hint}
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    // ==============================
+    // 5. RENDER GLOSSARY FLASHCARDS
+    // ==============================
+    function renderGlossary() {
+      const grid = document.getElementById("glossaryGrid");
+      grid.innerHTML = Object.values(VOCAB).map(item => `
+        <div class="flashcard h-44 cursor-pointer perspective" onclick="this.classList.toggle('flipped')">
+          <div class="flashcard-inner relative w-full h-full">
+            <!-- Front -->
+            <div class="flashcard-front absolute inset-0 bg-white dark:bg-cafe-900 border border-cafe-200/80 dark:border-cafe-800 rounded-2xl p-4 shadow-sm flex flex-col justify-between">
+              <div class="flex items-start justify-between">
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cafe-100 dark:bg-cafe-800 text-cafe-600 dark:text-cafe-300">${item.category}</span>
+                <button type="button" onclick="event.stopPropagation(); speakText('${item.term.replace(/'/g, "\\'")}')" class="text-sm hover:scale-110 transition">🔊</button>
+              </div>
+              <div>
+                <h4 class="font-serif text-xl font-semibold text-cafe-900 dark:text-white">${item.term}</h4>
+                <p class="text-xs font-mono text-cafe-500 dark:text-cafe-400 mt-0.5">${item.phonetic}</p>
+              </div>
+              <p class="text-[11px] text-cafe-400">Tap to flip →</p>
+            </div>
+            <!-- Back -->
+            <div class="flashcard-back absolute inset-0 bg-cafe-800 text-white rounded-2xl p-4 shadow-sm flex flex-col justify-between">
+              <div>
+                <p class="text-[10px] uppercase tracking-wider text-amber-300 font-bold mb-1">Spanish</p>
+                <p class="font-semibold text-base text-amber-100">${item.es}</p>
+              </div>
+              <p class="text-xs text-cafe-100 leading-snug">${item.def}</p>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("flipAllBtn").addEventListener("click", () => {
+      const cards = document.querySelectorAll(".flashcard");
+      const anyUnflipped = Array.from(cards).some(c => !c.classList.contains("flipped"));
+      cards.forEach(c => c.classList.toggle("flipped", anyUnflipped));
+    });
+
+    // ==============================
+    // 6. RENDER QUIZ
+    // ==============================
+    let quizAnswers = {};
+
+    function renderQuiz() {
+      const container = document.getElementById("quizContainer");
+      container.innerHTML = QUIZ.map((item, qIdx) => {
+        const selected = quizAnswers[qIdx];
+        return `
+          <div class="p-4 rounded-2xl bg-cafe-50/80 dark:bg-cafe-800/40 border border-cafe-200/60 dark:border-cafe-800">
+            <p class="font-semibold text-sm text-cafe-900 dark:text-white mb-3">${item.q}</p>
+            <div class="grid grid-cols-1 gap-2">
+              ${item.options.map((opt, oIdx) => {
+                let classes = "bg-white dark:bg-cafe-900 border-cafe-200 dark:border-cafe-700 hover:border-cafe-400";
+                if (selected !== undefined) {
+                  if (oIdx === item.answer) {
+                    classes = "bg-emerald-100 dark:bg-emerald-900/40 border-emerald-500 text-emerald-900 dark:text-emerald-100 font-semibold";
+                  } else if (oIdx === selected) {
+                    classes = "bg-rose-100 dark:bg-rose-900/40 border-rose-500 text-rose-900 dark:text-rose-100";
+                  }
+                }
+                return `
+                  <button type="button" onclick="selectQuizOption(${qIdx}, ${oIdx})" class="text-left text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border transition ${classes}">
+                    ${opt}
+                  </button>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+      updateQuizScore();
+    }
+
+    window.selectQuizOption = function(qIdx, oIdx) {
+      if (quizAnswers[qIdx] !== undefined) return;
+      quizAnswers[qIdx] = oIdx;
+      renderQuiz();
+    };
+
+    function updateQuizScore() {
+      let score = 0;
+      QUIZ.forEach((q, idx) => {
+        if (quizAnswers[idx] === q.answer) score++;
+      });
+      document.getElementById("quizScoreBadge").textContent = `${score} / ${QUIZ.length}`;
+      const answered = Object.keys(quizAnswers).length;
+      const feedback = document.getElementById("quizFeedback");
+      if (answered === QUIZ.length) {
+        feedback.textContent = score === QUIZ.length ? "🎉 Perfect score!" : score >= 3 ? "👏 Great job!" : "☕ Re-read the chat and try again!";
+      } else {
+        feedback.textContent = `${QUIZ.length - answered} remaining`;
+      }
+    }
+
+    document.getElementById("resetQuizBtn").addEventListener("click", () => {
+      quizAnswers = {};
+      renderQuiz();
+    });
+
+    // ==============================
+    // 7. VOCAB MODAL INTERACTION
+    // ==============================
+    const modalBackdrop = document.getElementById("vocabModalBackdrop");
+    let activeModalTerm = "";
+
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest(".vocab-term");
+      if (btn) {
+        const key = btn.getAttribute("data-term");
+        const data = VOCAB[key];
+        if (!data) return;
+        activeModalTerm = data.term;
+        document.getElementById("modalCategory").textContent = data.category;
+        document.getElementById("modalTerm").textContent = data.term;
+        document.getElementById("modalPhonetic").textContent = data.phonetic;
+        document.getElementById("modalDef").textContent = data.def;
+        document.getElementById("modalEs").textContent = data.es;
+        document.getElementById("modalExample").textContent = `"${data.example}"`;
+        modalBackdrop.classList.remove("hidden");
+        modalBackdrop.classList.add("flex");
+      }
+    });
+
+    function closeVocabModal() {
+      modalBackdrop.classList.add("hidden");
+      modalBackdrop.classList.remove("flex");
+    }
+
+    document.getElementById("modalCloseBtn").addEventListener("click", closeVocabModal);
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) closeVocabModal();
+    });
+    document.getElementById("modalSpeakBtn").addEventListener("click", () => {
+      if (activeModalTerm) speakText(activeModalTerm);
+    });
+
+    // ==============================
+    // 8. TEXT-TO-SPEECH (Web Speech API)
+    // ==============================
+    let isPlayingAll = false;
+    let playIndex = 0;
+
+    function clearSpeakingHighlights() {
+      document.querySelectorAll("[id^='turn-']").forEach(el => el.classList.remove("speaking-turn"));
+    }
+
+    function speakText(text, onEnd) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const clean = text.replace(/\{\{|\}\}/g, "");
+      const utter = new SpeechSynthesisUtterance(clean);
+      utter.lang = "en-US";
+      utter.rate = 0.95;
+      if (onEnd) utter.onend = onEnd;
+      window.speechSynthesis.speak(utter);
+    }
+
+    window.speakTurn = function(idx) {
+      isPlayingAll = false;
+      updatePlayAllBtn();
+      clearSpeakingHighlights();
+      const el = document.getElementById(`turn-${idx}`);
+      if (el) el.classList.add("speaking-turn");
+      speakText(DIALOGUE[idx].text, () => clearSpeakingHighlights());
+    };
+
+    function playNextTurn() {
+      if (!isPlayingAll || playIndex >= DIALOGUE.length) {
+        isPlayingAll = false;
+        clearSpeakingHighlights();
+        updatePlayAllBtn();
+        return;
+      }
+      clearSpeakingHighlights();
+      const el = document.getElementById(`turn-${playIndex}`);
+      if (el) {
+        el.classList.add("speaking-turn");
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      speakText(DIALOGUE[playIndex].text, () => {
+        playIndex++;
+        playNextTurn();
+      });
+    }
+
+    function updatePlayAllBtn() {
+      document.getElementById("playAllIcon").textContent = isPlayingAll ? "⏹️" : "▶️";
+      document.getElementById("playAllLabel").textContent = isPlayingAll ? "Stop Audio" : "Listen Full Chat";
+    }
+
+    document.getElementById("playAllBtn").addEventListener("click", () => {
+      if (isPlayingAll) {
+        isPlayingAll = false;
+        window.speechSynthesis.cancel();
+        clearSpeakingHighlights();
+        updatePlayAllBtn();
+      } else {
+        isPlayingAll = true;
+        playIndex = 0;
+        updatePlayAllBtn();
+        playNextTurn();
+      }
+    });
+
+    // ==============================
+    // 9. UI CONTROLS (Tabs, Hints, Theme, Font, Scroll)
+    // ==============================
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.getAttribute("data-tab");
+        document.querySelectorAll(".tab-btn").forEach(b => {
+          b.classList.remove("bg-white", "dark:bg-cafe-800", "text-cafe-900", "dark:text-white", "shadow-sm");
+          b.classList.add("text-cafe-600", "dark:text-cafe-300");
+        });
+        btn.classList.add("bg-white", "dark:bg-cafe-800", "text-cafe-900", "dark:text-white", "shadow-sm");
+        btn.classList.remove("text-cafe-600", "dark:text-cafe-300");
+
+        ["dialogue", "glossary", "quiz"].forEach(t => {
+          document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== target);
+        });
+      });
+    });
+
+    document.getElementById("toggleHintsBtn").addEventListener("click", () => {
+      showHints = !showHints;
+      document.querySelectorAll(".spanish-hint").forEach(el => el.classList.toggle("hidden", !showHints));
+      document.getElementById("hintsLabel").textContent = showHints ? "Hide Spanish Hints" : "Show Spanish Hints";
+    });
+
+    document.getElementById("fontIncBtn").addEventListener("click", () => {
+      currentFontSize = Math.min(22, currentFontSize + 1);
+      document.querySelectorAll(".dialogue-text").forEach(el => el.style.fontSize = `${currentFontSize}px`);
+    });
+
+    document.getElementById("fontDecBtn").addEventListener("click", () => {
+      currentFontSize = Math.max(13, currentFontSize - 1);
+      document.querySelectorAll(".dialogue-text").forEach(el => el.style.fontSize = `${currentFontSize}px`);
+    });
+
+    const themeToggle = document.getElementById("themeToggle");
+    themeToggle.addEventListener("click", () => {
+      document.documentElement.classList.toggle("dark");
+      const isDark = document.documentElement.classList.contains("dark");
+      document.getElementById("themeIcon").textContent = isDark ? "☀️" : "🌙";
+    });
+
+    window.addEventListener("scroll", () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
+      document.getElementById("progressBar").style.width = `${pct}%`;
+    });
+
+    // Initialize App
+    renderDialogue();
+    renderGlossary();
+    renderQuiz();
+  </script>
+</body>
+</html>
