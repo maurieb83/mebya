@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Senior Python Interview Prep · Year-End 2026</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Lora for cozy café reading feel -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Lora', 'Georgia', 'serif'],
+          },
+          colors: {
+            cafe: {
+              50: '#faf7f2',
+              100: '#f3ede2',
+              200: '#e6d8c3',
+              300: '#d5bd9c',
+              400: '#c19a6b',
+              500: '#a97b4f',
+              600: '#8f6340',
+              700: '#724d34',
+              800: '#5d402d',
+              900: '#2c1e16',
+              950: '#1a120d',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom scrollbar & smooth transitions */
+    body {
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .vocab-term {
+      border-bottom: 2px dotted #c19a6b;
+      background-color: rgba(193, 154, 107, 0.14);
+      padding: 0 4px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-weight: 600;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9em;
+    }
+    .vocab-term:hover, .vocab-term:active {
+      background-color: rgba(193, 154, 107, 0.3);
+      border-bottom-style: solid;
+    }
+    .dark .vocab-term {
+      border-bottom-color: #d5bd9c;
+      background-color: rgba(213, 189, 156, 0.15);
+    }
+    .dark .vocab-term:hover, .dark .vocab-term:active {
+      background-color: rgba(213, 189, 156, 0.3);
+    }
+    /* Active audio reading highlight */
+    .speaking-turn {
+      box-shadow: 0 0 0 2px #c19a6b, 0 10px 25px -5px rgba(169, 123, 79, 0.22);
+      transform: translateY(-1px);
+    }
+    /* Flashcard 3D flip */
+    .perspective {
+      perspective: 1000px;
+    }
+    .flashcard-inner {
+      transition: transform 0.5s;
+      transform-style: preserve-3d;
+    }
+    .flashcard.flipped .flashcard-inner {
+      transform: rotateY(180deg);
+    }
+    .flashcard-front, .flashcard-back {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flashcard-back {
+      transform: rotateY(180deg);
+    }
+    /* Hide scrollbar for horizontal pill bar on mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Fixed Bottom Navigation Buttons */
+    .nav-btn {
+      position: fixed;
+      bottom: 20px;
+      z-index: 45;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: #2c1e16;
+      color: #faf7f2;
+      font: 600 14px 'Inter', system-ui, sans-serif;
+      text-decoration: none;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+      transition: background 0.2s, transform 0.2s;
+    }
+    .dark .nav-btn {
+      background: #c19a6b;
+      color: #1a120d;
+    }
+    .nav-btn:hover {
+      background: #5d402d;
+      transform: translateY(-2px);
+    }
+    .dark .nav-btn:hover {
+      background: #d5bd9c;
+    }
+    .anterior { left: 16px; }
+    .posterior { right: 16px; }
+  </style>
+</head>
+<body class="bg-cafe-50 text-cafe-900 dark:bg-cafe-950 dark:text-cafe-100 min-h-screen antialiased selection:bg-cafe-300 selection:text-cafe-900">
+
+  <!-- Reading Progress Bar -->
+  <div class="fixed top-0 left-0 right-0 z-50 h-1 bg-cafe-200/70 dark:bg-cafe-800/70">
+    <div id="progressBar" class="h-full bg-gradient-to-r from-cafe-400 to-amber-500 w-0 transition-all duration-150"></div>
+  </div>
+
+  <!-- Sticky Top Navbar -->
+  <header class="sticky top-1 z-40 mx-auto max-w-4xl px-3 sm:px-4">
+    <div class="backdrop-blur-md bg-white/85 dark:bg-cafe-900/85 border border-cafe-200/80 dark:border-cafe-800 rounded-2xl shadow-sm px-3 py-2.5 flex items-center justify-between gap-2">
+      <!-- Brand -->
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cafe-400 to-cafe-700 text-white flex items-center justify-center shadow-sm shrink-0 text-lg">
+          🐍
+        </div>
+        <div class="truncate">
+          <h1 class="text-sm sm:text-base font-bold leading-tight truncate">Senior Python Prep</h1>
+          <p class="text-[11px] text-cafe-600 dark:text-cafe-300 leading-tight truncate">Dec 30, 2026 · Interview Guide</p>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Font size -->
+        <div class="flex items-center bg-cafe-100 dark:bg-cafe-800 rounded-xl p-0.5">
+          <button id="fontDecBtn" title="Smaller text" class="px-2 py-1 text-xs font-semibold rounded-lg hover:bg-white dark:hover:bg-cafe-700 transition">A-</button>
+          <button id="fontIncBtn" title="Larger text" class="px-2 py-1 text-xs font-semibold rounded-lg hover:bg-white dark:hover:bg-cafe-700 transition">A+</button>
+        </div>
+        <!-- Theme Toggle -->
+        <button id="themeToggle" title="Toggle Dark/Light Mode" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-cafe-100 dark:bg-cafe-800 hover:bg-cafe-200 dark:hover:bg-cafe-700 flex items-center justify-center transition text-sm">
+          <span id="themeIcon">🌙</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-3xl mx-auto px-3 sm:px-6 pt-5 pb-28">
+
+    <!-- Hero / Scene Card -->
+    <section class="bg-gradient-to-br from-cafe-100 to-white dark:from-cafe-900 dark:to-cafe-900/60 border border-cafe-200/80 dark:border-cafe-800 rounded-3xl p-5 sm:p-6 shadow-sm mb-5">
+      <div class="flex flex-wrap items-center gap-2 mb-3">
+        <span class="px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide rounded-full bg-cafe-200/80 dark:bg-cafe-800 text-cafe-800 dark:text-cafe-200">
+          December 30, 2026
+        </span>
+        <span class="px-2.5 py-1 text-[11px] font-semibold rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200">
+          Level: Senior
+        </span>
+        <span class="px-2.5 py-1 text-[11px] font-semibold rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-200">
+          20 Q&amp;A · 4 Tracks
+        </span>
+      </div>
+      <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-cafe-900 dark:text-cafe-50 mb-2">
+        Mastering Senior Python Interviews
+      </h2>
+      <p class="text-sm text-cafe-700 dark:text-cafe-300 leading-relaxed mb-4">
+        Grab a warm coffee and practice <strong>20 essential senior-level Python questions and answers</strong> covering internals, concurrency, typing, idiomatic design, and production architecture.
+      </p>
+
+      <!-- Action Toolbar -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="playAllBtn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-cafe-700 hover:bg-cafe-800 text-white text-sm font-medium shadow-sm transition active:scale-95">
+          <span id="playAllIcon">▶️</span>
+          <span id="playAllLabel">Listen Full Prep</span>
+        </button>
+        <button id="toggleHintsBtn" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white dark:bg-cafe-800 border border-cafe-200 dark:border-cafe-700 hover:bg-cafe-50 dark:hover:bg-cafe-700 text-sm font-medium transition active:scale-95">
+          <span>💡</span>
+          <span id="hintsLabel">Show Spanish Hints</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <div class="flex items-center gap-1.5 bg-cafe-100/90 dark:bg-cafe-900 p-1.5 rounded-2xl mb-5 border border-cafe-200/60 dark:border-cafe-800">
+      <button data-tab="interview" class="tab-btn flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition bg-white dark:bg-cafe-800 text-cafe-900 dark:text-white shadow-sm">
+        💬 Interview (20)
+      </button>
+      <button data-tab="glossary" class="tab-btn flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition text-cafe-600 dark:text-cafe-300 hover:text-cafe-900 dark:hover:text-white">
+        📚 Glossary (15)
+      </button>
+      <button data-tab="quiz" class="tab-btn flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold transition text-cafe-600 dark:text-cafe-300 hover:text-cafe-900 dark:hover:text-white">
+        ✅ Quiz (5)
+      </button>
+    </div>
+
+    <!-- TAB 1: INTERVIEW Q&A -->
+    <section id="tab-interview" class="space-y-4">
+      <!-- Category Filter Pills -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button data-filter="all" class="filter-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition bg-cafe-800 text-white dark:bg-cafe-300 dark:text-cafe-950 shadow-sm">
+          All (20)
+        </button>
+        <button data-filter="internals" class="filter-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition bg-white dark:bg-cafe-900 text-cafe-700 dark:text-cafe-300 border border-cafe-200 dark:border-cafe-800 hover:bg-cafe-100 dark:hover:bg-cafe-800">
+          ⚙️ Internals (5)
+        </button>
+        <button data-filter="concurrency" class="filter-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition bg-white dark:bg-cafe-900 text-cafe-700 dark:text-cafe-300 border border-cafe-200 dark:border-cafe-800 hover:bg-cafe-100 dark:hover:bg-cafe-800">
+          ⚡ Concurrency (5)
+        </button>
+        <button data-filter="typing" class="filter-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition bg-white dark:bg-cafe-900 text-cafe-700 dark:text-cafe-300 border border-cafe-200 dark:border-cafe-800 hover:bg-cafe-100 dark:hover:bg-cafe-800">
+          🧩 Typing &amp; Design (5)
+        </button>
+        <button data-filter="architecture" class="filter-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition bg-white dark:bg-cafe-900 text-cafe-700 dark:text-cafe-300 border border-cafe-200 dark:border-cafe-800 hover:bg-cafe-100 dark:hover:bg-cafe-800">
+          🏗️ Architecture (5)
+        </button>
+      </div>
+
+      <p class="text-xs text-cafe-600 dark:text-cafe-400 px-1 flex items-center gap-1.5">
+        <span>👆</span> Tap any <span class="vocab-term text-xs">highlighted term</span> for its English meaning, Spanish translation &amp; pronunciation.
+      </p>
+
+      <div id="qaContainer" class="space-y-4">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- TAB 2: GLOSSARY FLASHCARDS -->
+    <section id="tab-glossary" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+        <div>
+          <h3 class="text-lg font-bold">Key Technical Terms</h3>
+          <p class="text-xs text-cafe-600 dark:text-cafe-400">Tap any card to flip between English and Spanish.</p>
+        </div>
+        <button id="flipAllBtn" class="px-3 py-1.5 text-xs font-semibold rounded-xl bg-cafe-200/80 dark:bg-cafe-800 hover:bg-cafe-300 dark:hover:bg-cafe-700 transition">
+          Flip All Cards
+        </button>
+      </div>
+      <div id="glossaryGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- TAB 3: COMPREHENSION QUIZ -->
+    <section id="tab-quiz" class="hidden space-y-4">
+      <div class="bg-white dark:bg-cafe-900 border border-cafe-200/80 dark:border-cafe-800 rounded-3xl p-5 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="text-lg font-bold">Quick Knowledge Check</h3>
+            <p class="text-xs text-cafe-600 dark:text-cafe-400">Test your mastery of key Senior Python concepts.</p>
+          </div>
+          <span id="quizScoreBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-cafe-100 dark:bg-cafe-800 text-cafe-800 dark:text-cafe-200">
+            0 / 5
+          </span>
+        </div>
+        <div id="quizContainer" class="space-y-5">
+          <!-- Populated by JS -->
+        </div>
+        <div class="mt-6 flex items-center justify-between gap-3">
+          <button id="resetQuizBtn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-cafe-100 dark:bg-cafe-800 hover:bg-cafe-200 dark:hover:bg-cafe-700 transition">
+            ↺ Reset Quiz
+          </button>
+          <p id="quizFeedback" class="text-xs font-medium text-cafe-600 dark:text-cafe-300"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Slide-Up Vocab Tooltip / Bottom Sheet Modal -->
+  <div id="vocabModalBackdrop" class="fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="vocabModal" class="w-full sm:max-w-md bg-white dark:bg-cafe-900 border-t sm:border border-cafe-200 dark:border-cafe-700 rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl transform transition-transform">
+      <div class="flex items-start justify-between gap-3 mb-2">
+        <div>
+          <span id="modalCategory" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cafe-100 dark:bg-cafe-800 text-cafe-700 dark:text-cafe-300">Concept</span>
+          <h4 id="modalTerm" class="font-mono text-xl sm:text-2xl font-bold text-cafe-900 dark:text-white mt-1.5">Term</h4>
+          <p id="modalPhonetic" class="text-xs text-cafe-500 dark:text-cafe-400 font-mono">/phonetic/</p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="modalSpeakBtn" title="Hear pronunciation" class="w-9 h-9 rounded-xl bg-cafe-100 dark:bg-cafe-800 hover:bg-cafe-200 dark:hover:bg-cafe-700 flex items-center justify-center transition">
+            🔊
+          </button>
+          <button id="modalCloseBtn" title="Close" class="w-9 h-9 rounded-xl bg-cafe-100 dark:bg-cafe-800 hover:bg-cafe-200 dark:hover:bg-cafe-700 flex items-center justify-center text-sm font-bold transition">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-3 mt-4 text-sm">
+        <div class="p-3 rounded-2xl bg-cafe-50 dark:bg-cafe-800/60">
+          <p class="text-[11px] font-semibold uppercase tracking-wide text-cafe-500 dark:text-cafe-400 mb-0.5">English Meaning</p>
+          <p id="modalDef" class="text-cafe-900 dark:text-cafe-100 leading-relaxed"></p>
+        </div>
+        <div class="p-3 rounded-2xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200/60 dark:border-amber-800/40">
+          <p class="text-[11px] font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-300 mb-0.5">Spanish Translation</p>
+          <p id="modalEs" class="font-semibold text-amber-950 dark:text-amber-100"></p>
+        </div>
+        <div class="text-xs text-cafe-600 dark:text-cafe-300 italic px-1">
+          <strong class="not-italic text-cafe-800 dark:text-cafe-200">In practice:</strong> <span id="modalExample"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fixed Bottom Nav Buttons -->
+  <a class="nav-btn anterior" href="1.html" aria-label="Página anterior">← Anterior</a>
+  <a class="nav-btn posterior" href="" aria-label="Página siguiente">Posterior →</a>
+
+  <!-- Application Script -->
+  <script>
+    // ==============================
+    // 1. TECHNICAL VOCABULARY DATA (15 Terms)
+    // ==============================
+    const VOCAB = {
+      "pymalloc": {
+        term: "pymalloc",
+        category: "Memory",
+        phonetic: "/ˈpaɪ.mæl.ɒk/",
+        def: "CPython's specialized allocator for small objects (up to 512 bytes) that reduces OS-level malloc calls and heap fragmentation.",
+        es: "Asignador interno de memoria para objetos pequeños",
+        example: "Python uses pymalloc internally to keep small object allocations fast."
+      },
+      "GIL": {
+        term: "GIL",
+        category: "Concurrency",
+        phonetic: "/dʒɪl/ (Global Interpreter Lock)",
+        def: "A mutex in CPython ensuring only one thread executes Python bytecode at a time within a single process.",
+        es: "Bloqueo global del intérprete",
+        example: "The GIL protects CPython's internal state but limits CPU-bound multithreading."
+      },
+      "__new__": {
+        term: "__new__",
+        category: "Data Model",
+        phonetic: "/ˈdʌn.dər njuː/",
+        def: "The static method responsible for allocating and returning a new instance of a class before __init__ runs.",
+        es: "Método constructor de instancia",
+        example: "Override __new__ when subclassing immutable types like str or tuple."
+      },
+      "data descriptor": {
+        term: "data descriptor",
+        category: "Data Model",
+        phonetic: "/ˈdeɪ.tə dɪˈskrɪp.tər/",
+        def: "A descriptor defining __set__ or __delete__ that takes precedence over instance.__dict__ during attribute lookup.",
+        es: "Descriptor de datos",
+        example: "Python's @property decorator is implemented as a data descriptor."
+      },
+      "metaclass": {
+        term: "metaclass",
+        category: "Metaprogramming",
+        phonetic: "/ˈmɛt.ə.klæs/",
+        def: "The class of a class (defaulting to type) that controls class creation, attribute transformation, and inheritance rules.",
+        es: "Metaclase (clase que crea clases)",
+        example: "Use __init_subclass__ before reaching for a custom metaclass."
+      },
+      "event loop": {
+        term: "event loop",
+        category: "Asyncio",
+        phonetic: "/ɪˈvɛnt luːp/",
+        def: "The single-threaded scheduler in asyncio that coordinates coroutines, I/O callbacks, and timers cooperatively.",
+        es: "Bucle de eventos",
+        example: "Never run blocking CPU work directly on the asyncio event loop."
+      },
+      "generator": {
+        term: "generator",
+        category: "Iteration",
+        phonetic: "/ˈdʒɛn.ə.reɪ.tər/",
+        def: "A lazy iterator defined with yield that produces values on demand without materializing the full collection in memory.",
+        es: "Generador (iterador perezoso)",
+        example: "Chaining generators keeps peak memory usage nearly constant."
+      },
+      "lru_cache": {
+        term: "lru_cache",
+        category: "Performance",
+        phonetic: "/ˌɛl.ɑːrˈjuː kæʃ/",
+        def: "A functools decorator that memoizes function results using a Least Recently Used eviction policy.",
+        es: "Caché LRU (menos usado recientemente)",
+        example: "Be cautious with maxsize=None on lru_cache in long-running services."
+      },
+      "Protocol": {
+        term: "Protocol",
+        category: "Typing",
+        phonetic: "/ˈproʊ.tə.kɒl/",
+        def: "A typing construct enabling structural subtyping (static duck typing) without requiring explicit inheritance.",
+        es: "Protocolo (subtipado estructural)",
+        example: "Any class with a matching render() method satisfies a Renderable Protocol."
+      },
+      "ABC": {
+        term: "ABC",
+        category: "Typing / OOP",
+        phonetic: "/ˌeɪ.biːˈsiː/ (Abstract Base Class)",
+        def: "A base class from abc.ABC enforcing nominal inheritance and raising TypeError if abstract methods are missing.",
+        es: "Clase base abstracta",
+        example: "Use ABC when you want explicit inheritance contracts and runtime checks."
+      },
+      "MRO": {
+        term: "MRO",
+        category: "Inheritance",
+        phonetic: "/ˌɛm.ɑːrˈoʊ/ (Method Resolution Order)",
+        def: "The deterministic order in which Python searches base classes for attributes and methods in multiple inheritance.",
+        es: "Orden de resolución de métodos",
+        example: "You can inspect a class hierarchy's lookup order via MyClass.__mro__."
+      },
+      "C3 linearization": {
+        term: "C3 linearization",
+        category: "Algorithm",
+        phonetic: "/siː θriː ˌlɪn.i.ər.ɪˈzeɪ.ʃən/",
+        def: "The algorithm Python uses to compute MRO while preserving local base order and monotonicity.",
+        es: "Linealización C3",
+        example: "Python raises a TypeError if C3 linearization cannot find a consistent MRO."
+      },
+      "pyproject.toml": {
+        term: "pyproject.toml",
+        category: "Packaging",
+        phonetic: "/ˈpaɪ.prɒdʒ.ɛkt ˈtɒm.əl/",
+        def: "The standard PEP 518/621 configuration file declaring build backends, package metadata, dependencies, and tool settings.",
+        es: "Archivo estándar de configuración del proyecto",
+        example: "Modern Python packages replace setup.py with a clean pyproject.toml."
+      },
+      "TYPE_CHECKING": {
+        term: "TYPE_CHECKING",
+        category: "Typing",
+        phonetic: "/taɪp ˈtʃɛk.ɪŋ/",
+        def: "A constant in the typing module that is False at runtime but True for static type checkers, used to avoid circular imports.",
+        es: "Constante para importaciones solo de tipado",
+        example: "Put type-only imports inside 'if TYPE_CHECKING:' to break import cycles."
+      },
+      "SIGTERM": {
+        term: "SIGTERM",
+        category: "Production",
+        phonetic: "/ˈsɪɡ.tɜːrm/",
+        def: "The POSIX termination signal sent by orchestrators (like Kubernetes) to request a graceful service shutdown.",
+        es: "Señal de terminación controlada",
+        example: "Handle SIGTERM so workers finish in-flight tasks before exiting."
+      }
+    };
+
+    // ==============================
+    // 2. INTERVIEW Q&A DATA (20 Questions)
+    // ==============================
+    const TRACK_META = {
+      internals: { label: "Internals", icon: "⚙️", border: "border-amber-200/80 dark:border-amber-900/50", badge: "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200" },
+      concurrency: { label: "Concurrency", icon: "⚡", border: "border-sky-200/80 dark:border-sky-900/50", badge: "bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-200" },
+      typing: { label: "Typing & Design", icon: "🧩", border: "border-emerald-200/80 dark:border-emerald-900/50", badge: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200" },
+      architecture: { label: "Architecture", icon: "🏗️", border: "border-purple-200/80 dark:border-purple-900/50", badge: "bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-200" }
+    };
+
+    const QA_LIST = [
+      // Track 1: Internals, Memory & Execution Model
+      {
+        id: 1, track: "internals",
+        q: "How does Python manage memory, and how do reference counting and generational garbage collection work together?",
+        a: "Python uses a private heap managed by its internal memory allocator ({{pymalloc}} for small objects) alongside reference counting and a generational cyclic garbage collector. Reference counting immediately frees objects when their reference count reaches zero, while the generational collector (generations 0, 1, and 2) periodically scans container objects to detect and break reference cycles that reference counting alone cannot reclaim.",
+        hint: "Python combina conteo de referencias (liberación inmediata) con un recolector cíclico generacional para romper ciclos de referencias."
+      },
+      {
+        id: 2, track: "internals",
+        q: "What is the Global Interpreter Lock (GIL), how does it affect concurrency, and how does modern Python address its limitations?",
+        a: "In CPython, the {{GIL}} is a mutex that allows only one thread to execute Python bytecode at a time within a single process, protecting internal interpreter state that is not thread-safe. It limits CPU-bound multithreading while having minimal impact on I/O-bound workloads that release it during system calls. For CPU-bound parallelism, teams use multiprocessing, native C/Rust extensions, or free-threaded builds (PEP 703 nogil options).",
+        hint: "El GIL solo permite ejecutar bytecode en un hilo a la vez; afecta tareas de CPU, no tanto las de I/O."
+      },
+      {
+        id: 3, track: "internals",
+        q: "Explain the difference between __new__ and __init__, and when would you override __new__?",
+        a: "{{__new__}} is a static method responsible for creating and returning a new instance of a class, whereas __init__ initializes the already-created instance and returns None. You override {{__new__}} when subclassing immutable types (like int, str, or tuple), implementing singletons or object pooling, or controlling instance creation before __init__ runs.",
+        hint: "__new__ crea y devuelve la instancia; __init__ solo la inicializa después de creada."
+      },
+      {
+        id: 4, track: "internals",
+        q: "How do descriptors work in Python, and what is the difference between data descriptors and non-data descriptors?",
+        a: "A descriptor is any object defining __get__, __set__, or __delete__ that customizes attribute access on a class. A {{data descriptor}} defines __set__ or __delete__ and takes precedence over entries in an instance's __dict__, whereas a non-data descriptor defines only __get__ (like regular methods) and can be shadowed by an attribute set directly on the instance.",
+        hint: "Un descriptor de datos define __set__ o __delete__ y tiene prioridad sobre instance.__dict__."
+      },
+      {
+        id: 5, track: "internals",
+        q: "What are metaclasses, and when is a metaclass preferable to a class decorator or __init_subclass__?",
+        a: "A {{metaclass}} is the class of a class (defaulting to type) that controls class construction, attribute inspection, and hierarchy rules at definition time. For most registration or validation tasks, __init_subclass__ or class decorators are simpler; use a {{metaclass}} when you must alter class creation arguments, transform class attributes/bases before finalization, or enforce strict contracts across deep hierarchies.",
+        hint: "Para validaciones simples usa __init_subclass__; reserva las metaclases para alterar la creación misma de la clase."
+      },
+
+      // Track 2: Concurrency, Async & Performance
+      {
+        id: 6, track: "concurrency",
+        q: "Compare threading, multiprocessing, and asyncio in Python. How do you choose among them?",
+        a: "threading uses OS threads and suits high-concurrency I/O with shared memory, constrained by the {{GIL}} for CPU work. multiprocessing spawns separate processes with independent memory spaces for true CPU parallelism at higher memory and pickle overhead. asyncio uses single-threaded cooperative multitasking via an {{event loop}}, excelling at massive concurrent network I/O with low context-switch cost.",
+        hint: "CPU → multiprocessing; I/O masivo no bloqueante → asyncio; I/O con librerías bloqueantes → threading."
+      },
+      {
+        id: 7, track: "concurrency",
+        q: "What happens if you run a synchronous CPU-heavy or blocking I/O function inside an async def coroutine?",
+        a: "It blocks the single {{event loop}} thread, stalling all other scheduled coroutines, timers, and I/O callbacks until the blocking call finishes, which destroys tail latency. Blocking I/O or CPU work should be isolated in worker pools (asyncio.to_thread or ProcessPoolExecutor) or redesigned with non-blocking drivers and backpressure.",
+        hint: "Bloquea el único hilo del event loop y congela todas las demás corrutinas pendientes."
+      },
+      {
+        id: 8, track: "concurrency",
+        q: "How do generators and generator expressions improve memory efficiency and composability in data pipelines?",
+        a: "A {{generator}} produces items lazily on demand via yield instead of materializing full collections in memory, keeping peak memory usage near constant even over multi-gigabyte streams. Chaining generators creates pull-based streaming pipelines with early termination support (itertools.islice, any, next) and clean resource teardown via try/finally.",
+        hint: "Los generadores producen valores bajo demanda (lazy) con yield, evitando cargar todo en memoria."
+      },
+      {
+        id: 9, track: "concurrency",
+        q: "When does functools.lru_cache or cache cause subtle bugs or memory issues in long-running services?",
+        a: "Unbounded caching (like {{lru_cache}} with maxsize=None) can cause memory leaks if key cardinality grows without limit. Additionally, mutable arguments or return values can lead to stale state or accidental mutation of cached objects, and caching functions with side effects or hidden context (tenant, locale, auth) can leak data across requests.",
+        hint: "Cuidar maxsize=None (fugas de memoria), valores mutables cacheados y datos dependientes del usuario."
+      },
+      {
+        id: 10, track: "concurrency",
+        q: "How do you profile and optimize a slow Python service in production without guessing?",
+        a: "Start with observability and low-overhead sampling profilers (such as py-spy or scalene) to separate wall-clock time, CPU time, and memory allocations, paired with cProfile and tracemalloc in staging. Optimize algorithmic complexity and I/O batching first, eliminate unnecessary hot-loop allocations, and only then consider Cython, Rust/PyO3, or vectorized libraries.",
+        hint: "Mide primero con profilers de muestreo (py-spy) y optimiza algoritmos e I/O antes de bajar a C/Rust."
+      },
+
+      // Track 3: Language Features, Typing & Idiomatic Design
+      {
+        id: 11, track: "typing",
+        q: "What are the pitfalls of mutable default arguments, and what are clean patterns to avoid them?",
+        a: "Default argument expressions are evaluated once when the function is defined, not per call, so a mutable default like items=[] persists mutations across invocations. Use a sentinel object (_UNSET = object() or None when None is not a valid input) and instantiate a fresh container inside the function body.",
+        hint: "Los valores por defecto mutables se evalúan una sola vez al definir la función; usa None como centinela."
+      },
+      {
+        id: 12, track: "typing",
+        q: "How do Protocol (structural subtyping) and ABC (nominal subtyping) differ in static typing and runtime behavior?",
+        a: "An {{ABC}} enforces inheritance and raises TypeError at instantiation if abstract methods are unimplemented, supporting runtime isinstance checks. A {{Protocol}} defines structural interfaces—if a class implements the matching attributes and methods, type checkers accept it without explicit inheritance, and @runtime_checkable adds basic attribute checks.",
+        hint: "ABC exige herencia explícita; Protocol aplica duck typing estático sin heredar."
+      },
+      {
+        id: 13, track: "typing",
+        q: "Explain context managers and when to implement __enter__/__exit__ versus @contextlib.contextmanager.",
+        a: "Context managers guarantee deterministic setup and cleanup—even when exceptions occur—using the with statement. Class-based context managers (__enter__ and __exit__) excel for reusable stateful resources or fine-grained exception suppression, while @contextlib.contextmanager with a {{generator}} is concise for simple setup/teardown blocks around try/finally.",
+        hint: "Usa clases para recursos reutilizables con estado; usa @contextmanager para bloques simples de try/finally."
+      },
+      {
+        id: 14, track: "typing",
+        q: "How do dataclasses, NamedTuple, and attrs/Pydantic differ, and when do you pick each?",
+        a: "NamedTuple is immutable, tuple-compatible, and memory-light for small value records. dataclasses reduce boilerplate for mutable or frozen data containers with type annotations. Libraries like attrs or Pydantic add richer validation, coercion, and serialization—commonly using Pydantic at external API/config boundaries and dataclasses for internal domain models.",
+        hint: "Pydantic para validar fronteras externas/APIs; dataclasses o attrs para modelos internos de dominio."
+      },
+      {
+        id: 15, track: "typing",
+        q: "How does Python's MRO (Method Resolution Order) work, and what is the C3 linearization algorithm?",
+        a: "In multiple inheritance, {{MRO}} determines the deterministic search order for attributes and methods across a class hierarchy. Python uses {{C3 linearization}} so that children precede parents, local base declaration order is preserved, and monotonicity holds—raising a TypeError at class creation time if a consistent linearization is impossible.",
+        hint: "MRO define el orden de búsqueda en herencia múltiple usando linealización C3."
+      },
+
+      // Track 4: Packaging, Testing, Reliability & Production Architecture
+      {
+        id: 16, track: "architecture",
+        q: "How do you structure a Python package and manage dependencies reproducibly for production deployments?",
+        a: "Use a src/ layout with a declarative {{pyproject.toml}} (PEP 621 / PEP 518) so tests run against the installed package rather than accidental local imports. Pin exact transitive versions via a lockfile (uv.lock, Poetry, or hashed requirements), build immutable wheel artifacts, and isolate runtime environments in containers or virtual environments.",
+        hint: "Estructura src/ con pyproject.toml y lockfiles deterministas para builds reproducibles."
+      },
+      {
+        id: 17, track: "architecture",
+        q: "What makes a Python test suite fast, deterministic, and resilient against flaky tests?",
+        a: "Isolate unit tests from network, wall clock, randomness, and shared filesystem state using dependency injection, fakes/stubs rather than over-mocking internals, and deterministic seeds. Parallelize independent tests (pytest -n auto), keep integration tests scoped to real boundaries with clean fixtures, and enforce strict timeouts.",
+        hint: "Aísla red/reloj/aleatoriedad, evita sobre-mockear detalles internos y paraleliza con pytest."
+      },
+      {
+        id: 18, track: "architecture",
+        q: "How do you prevent circular imports and design clean module boundaries in a growing codebase?",
+        a: "Structure code around clear domain boundaries and unidirectional dependency layers rather than cross-cutting utility dumps. Break cycles by moving shared types or interfaces into a lower-level module, using {{TYPE_CHECKING}} blocks for type-only imports, or passing dependencies in instead of importing concrete implementations deep inside modules.",
+        hint: "Capas unidireccionales, tipos compartidos en módulos base e importaciones dentro de TYPE_CHECKING."
+      },
+      {
+        id: 19, track: "architecture",
+        q: "What are common production failure modes in Python web or worker services, and how do you mitigate them?",
+        a: "Common issues include unbounded queues or connection pools, missing timeouts on external calls, memory growth from large payloads or caches, and ungraceful shutdowns dropping in-flight tasks. Mitigate them with explicit timeouts, bounded concurrency/semaphores, structured logging, health probes, and {{SIGTERM}} handling that drains active work.",
+        hint: "Timeouts explícitos, concurrencia acotada, logs estructurados y apagado limpio con SIGTERM."
+      },
+      {
+        id: 20, track: "architecture",
+        q: "When is Python the right choice for a backend or data system, and when would you choose another language?",
+        a: "Python shines for rapid iteration, rich data/ML ecosystems, orchestration, APIs with moderate-to-high I/O concurrency, and gluing native libraries together. Consider another language—such as Go, Rust, Java, or C++—when strict ultra-low tail latency, tight memory ceilings per instance, or heavy raw CPU computation without native acceleration dominates.",
+        hint: "Python brilla en velocidad de desarrollo, I/O, datos/ML y orquestación; Go/Rust cuando manda la latencia ultra baja o CPU puro."
+      }
+    ];
+
+    // ==============================
+    // 3. QUIZ DATA (5 Questions)
+    // ==============================
+    const QUIZ = [
+      {
+        q: "1. What is the main practical impact of CPython's GIL?",
+        options: [
+          "It prevents any file or network I/O from happening in Python",
+          "It limits CPU-bound multithreading in a single process, while having minimal impact on I/O-bound workloads",
+          "It disables multiprocessing completely",
+          "It replaces the garbage collector"
+        ],
+        answer: 1
+      },
+      {
+        q: "2. How does typing.Protocol differ from abc.ABC?",
+        options: [
+          "Protocol enables structural subtyping without explicit inheritance; ABC enforces nominal inheritance",
+          "ABC only works for async functions",
+          "Protocol is faster at runtime because it compiles to C",
+          "They are completely identical aliases"
+        ],
+        answer: 0
+      },
+      {
+        q: "3. What happens if you call a blocking synchronous function directly inside an async def coroutine?",
+        options: [
+          "Python automatically runs it in a separate process",
+          "It throws a SyntaxError before execution",
+          "It blocks the single event loop thread, stalling all other scheduled coroutines",
+          "It gets silently skipped"
+        ],
+        answer: 2
+      },
+      {
+        q: "4. Why is using a mutable default argument like def f(x, items=[]) considered a pitfall?",
+        options: [
+          "Default values are only evaluated once at function definition time, so mutations persist across calls",
+          "Python does not allow lists as parameters",
+          "It causes a circular import error",
+          "It breaks the C3 MRO algorithm"
+        ],
+        answer: 0
+      },
+      {
+        q: "5. What algorithm does Python use to compute Method Resolution Order (MRO) in multiple inheritance?",
+        options: [
+          "Dijkstra's shortest path",
+          "Binary search tree traversal",
+          "C3 linearization",
+          "Round-robin scheduling"
+        ],
+        answer: 2
+      }
+    ];
+
+    // ==============================
+    // 4. STATE & RENDER FUNCTIONS
+    // ==============================
+    let showHints = false;
+    let currentFontSize = 15.5;
+    let activeFilter = "all";
+
+    function parseVocab(text) {
+      return text.replace(/\{\{([^}]+)\}\}/g, (_, key) => {
+        return `<button type="button" class="vocab-term" data-term="${key}">${key}</button>`;
+      });
+    }
+
+    function getFilteredQA() {
+      if (activeFilter === "all") return QA_LIST;
+      return QA_LIST.filter(item => item.track === activeFilter);
+    }
+
+    function renderQA() {
+      const container = document.getElementById("qaContainer");
+      const items = getFilteredQA();
+      container.innerHTML = items.map((item) => {
+        const meta = TRACK_META[item.track];
+        return `
+          <article id="qa-${item.id}" class="bg-white dark:bg-cafe-900 border ${meta.border} rounded-3xl p-4 sm:p-5 shadow-sm transition-all duration-200">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-full bg-cafe-100 dark:bg-cafe-800 flex items-center justify-center text-base shrink-0">
+                  ${meta.icon}
+                </div>
+                <div>
+                  <span class="font-bold text-sm text-cafe-900 dark:text-white">Q${item.id}</span>
+                  <span class="ml-1.5 px-2 py-0.5 text-[10px] font-semibold rounded-full ${meta.badge}">${meta.label}</span>
+                </div>
+              </div>
+              <button type="button" onclick="speakQA(${item.id})" title="Listen to Q${item.id}" class="px-2.5 py-1.5 rounded-xl bg-cafe-100 dark:bg-cafe-800 hover:bg-cafe-200 dark:hover:bg-cafe-700 text-xs font-medium transition active:scale-95">
+                🔊
+              </button>
+            </div>
+            <h3 class="font-serif font-semibold text-cafe-900 dark:text-cafe-50 mb-2 leading-snug" style="font-size: ${Math.max(15, currentFontSize + 1)}px">
+              ${item.q}
+            </h3>
+            <p class="qa-text text-cafe-800 dark:text-cafe-200 leading-relaxed" style="font-size: ${currentFontSize}px">
+              ${parseVocab(item.a)}
+            </p>
+            <div class="spanish-hint ${showHints ? '' : 'hidden'} mt-3 pt-2.5 border-t border-dashed border-cafe-200 dark:border-cafe-800 text-xs sm:text-sm text-cafe-600 dark:text-cafe-300 italic">
+              🇪🇸 ${item.hint}
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderGlossary() {
+      const grid = document.getElementById("glossaryGrid");
+      grid.innerHTML = Object.values(VOCAB).map(item => `
+        <div class="flashcard h-44 cursor-pointer perspective" onclick="this.classList.toggle('flipped')">
+          <div class="flashcard-inner relative w-full h-full">
+            <!-- Front -->
+            <div class="flashcard-front absolute inset-0 bg-white dark:bg-cafe-900 border border-cafe-200/80 dark:border-cafe-800 rounded-2xl p-4 shadow-sm flex flex-col justify-between">
+              <div class="flex items-start justify-between">
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cafe-100 dark:bg-cafe-800 text-cafe-600 dark:text-cafe-300">${item.category}</span>
+                <button type="button" onclick="event.stopPropagation(); speakText('${item.term.replace(/'/g, "\\'")}')" class="text-sm hover:scale-110 transition">🔊</button>
+              </div>
+              <div>
+                <h4 class="font-mono text-lg font-bold text-cafe-900 dark:text-white">${item.term}</h4>
+                <p class="text-[11px] font-mono text-cafe-500 dark:text-cafe-400 mt-0.5">${item.phonetic}</p>
+              </div>
+              <p class="text-[11px] text-cafe-400">Tap to flip →</p>
+            </div>
+            <!-- Back -->
+            <div class="flashcard-back absolute inset-0 bg-cafe-800 text-white rounded-2xl p-4 shadow-sm flex flex-col justify-between">
+              <div>
+                <p class="text-[10px] uppercase tracking-wider text-amber-300 font-bold mb-1">Spanish</p>
+                <p class="font-semibold text-sm sm:text-base text-amber-100">${item.es}</p>
+              </div>
+              <p class="text-xs text-cafe-100 leading-snug">${item.def}</p>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("flipAllBtn").addEventListener("click", () => {
+      const cards = document.querySelectorAll(".flashcard");
+      const anyUnflipped = Array.from(cards).some(c => !c.classList.contains("flipped"));
+      cards.forEach(c => c.classList.toggle("flipped", anyUnflipped));
+    });
+
+    // ==============================
+    // 5. QUIZ LOGIC
+    // ==============================
+    let quizAnswers = {};
+
+    function renderQuiz() {
+      const container = document.getElementById("quizContainer");
+      container.innerHTML = QUIZ.map((item, qIdx) => {
+        const selected = quizAnswers[qIdx];
+        return `
+          <div class="p-4 rounded-2xl bg-cafe-50/80 dark:bg-cafe-800/40 border border-cafe-200/60 dark:border-cafe-800">
+            <p class="font-semibold text-sm text-cafe-900 dark:text-white mb-3">${item.q}</p>
+            <div class="grid grid-cols-1 gap-2">
+              ${item.options.map((opt, oIdx) => {
+                let classes = "bg-white dark:bg-cafe-900 border-cafe-200 dark:border-cafe-700 hover:border-cafe-400";
+                if (selected !== undefined) {
+                  if (oIdx === item.answer) {
+                    classes = "bg-emerald-100 dark:bg-emerald-900/40 border-emerald-500 text-emerald-900 dark:text-emerald-100 font-semibold";
+                  } else if (oIdx === selected) {
+                    classes = "bg-rose-100 dark:bg-rose-900/40 border-rose-500 text-rose-900 dark:text-rose-100";
+                  }
+                }
+                return `
+                  <button type="button" onclick="selectQuizOption(${qIdx}, ${oIdx})" class="text-left text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border transition ${classes}">
+                    ${opt}
+                  </button>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+      updateQuizScore();
+    }
+
+    window.selectQuizOption = function(qIdx, oIdx) {
+      if (quizAnswers[qIdx] !== undefined) return;
+      quizAnswers[qIdx] = oIdx;
+      renderQuiz();
+    };
+
+    function updateQuizScore() {
+      let score = 0;
+      QUIZ.forEach((q, idx) => {
+        if (quizAnswers[idx] === q.answer) score++;
+      });
+      document.getElementById("quizScoreBadge").textContent = `${score} / ${QUIZ.length}`;
+      const answered = Object.keys(quizAnswers).length;
+      const feedback = document.getElementById("quizFeedback");
+      if (answered === QUIZ.length) {
+        feedback.textContent = score === QUIZ.length ? "🎉 Perfect score!" : score >= 3 ? "👏 Ready for the interview!" : "☕ Review the Q&A and try again!";
+      } else {
+        feedback.textContent = `${QUIZ.length - answered} remaining`;
+      }
+    }
+
+    document.getElementById("resetQuizBtn").addEventListener("click", () => {
+      quizAnswers = {};
+      renderQuiz();
+    });
+
+    // ==============================
+    // 6. VOCAB MODAL INTERACTION
+    // ==============================
+    const modalBackdrop = document.getElementById("vocabModalBackdrop");
+    let activeModalTerm = "";
+
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest(".vocab-term");
+      if (btn) {
+        const key = btn.getAttribute("data-term");
+        const data = VOCAB[key];
+        if (!data) return;
+        activeModalTerm = data.term;
+        document.getElementById("modalCategory").textContent = data.category;
+        document.getElementById("modalTerm").textContent = data.term;
+        document.getElementById("modalPhonetic").textContent = data.phonetic;
+        document.getElementById("modalDef").textContent = data.def;
+        document.getElementById("modalEs").textContent = data.es;
+        document.getElementById("modalExample").textContent = `"${data.example}"`;
+        modalBackdrop.classList.remove("hidden");
+        modalBackdrop.classList.add("flex");
+      }
+    });
+
+    function closeVocabModal() {
+      modalBackdrop.classList.add("hidden");
+      modalBackdrop.classList.remove("flex");
+    }
+
+    document.getElementById("modalCloseBtn").addEventListener("click", closeVocabModal);
+    modalBackdrop.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) closeVocabModal();
+    });
+    document.getElementById("modalSpeakBtn").addEventListener("click", () => {
+      if (activeModalTerm) speakText(activeModalTerm);
+    });
+
+    // ==============================
+    // 7. TEXT-TO-SPEECH (Web Speech API)
+    // ==============================
+    let isPlayingAll = false;
+    let playIndex = 0;
+
+    function clearSpeakingHighlights() {
+      document.querySelectorAll("[id^='qa-']").forEach(el => el.classList.remove("speaking-turn"));
+    }
+
+    function speakText(text, onEnd) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const clean = text.replace(/\{\{|\}\}/g, "");
+      const utter = new SpeechSynthesisUtterance(clean);
+      utter.lang = "en-US";
+      utter.rate = 0.96;
+      if (onEnd) utter.onend = onEnd;
+      window.speechSynthesis.speak(utter);
+    }
+
+    window.speakQA = function(id) {
+      const item = QA_LIST.find(x => x.id === id);
+      if (!item) return;
+      isPlayingAll = false;
+      updatePlayAllBtn();
+      clearSpeakingHighlights();
+      const el = document.getElementById(`qa-${id}`);
+      if (el) el.classList.add("speaking-turn");
+      speakText(`Question ${item.id}. ${item.q} Answer: ${item.a}`, () => clearSpeakingHighlights());
+    };
+
+    function playNextQA() {
+      const list = getFilteredQA();
+      if (!isPlayingAll || playIndex >= list.length) {
+        isPlayingAll = false;
+        clearSpeakingHighlights();
+        updatePlayAllBtn();
+        return;
+      }
+      const item = list[playIndex];
+      clearSpeakingHighlights();
+      const el = document.getElementById(`qa-${item.id}`);
+      if (el) {
+        el.classList.add("speaking-turn");
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      speakText(`Question ${item.id}. ${item.q} Answer: ${item.a}`, () => {
+        playIndex++;
+        playNextQA();
+      });
+    }
+
+    function updatePlayAllBtn() {
+      document.getElementById("playAllIcon").textContent = isPlayingAll ? "⏹️" : "▶️";
+      document.getElementById("playAllLabel").textContent = isPlayingAll ? "Stop Audio" : "Listen Full Prep";
+    }
+
+    document.getElementById("playAllBtn").addEventListener("click", () => {
+      if (isPlayingAll) {
+        isPlayingAll = false;
+        window.speechSynthesis.cancel();
+        clearSpeakingHighlights();
+        updatePlayAllBtn();
+      } else {
+        isPlayingAll = true;
+        playIndex = 0;
+        updatePlayAllBtn();
+        playNextQA();
+      }
+    });
+
+    // ==============================
+    // 8. UI CONTROLS (Tabs, Filters, Hints, Theme, Font, Scroll)
+    // ==============================
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.getAttribute("data-tab");
+        document.querySelectorAll(".tab-btn").forEach(b => {
+          b.classList.remove("bg-white", "dark:bg-cafe-800", "text-cafe-900", "dark:text-white", "shadow-sm");
+          b.classList.add("text-cafe-600", "dark:text-cafe-300");
+        });
+        btn.classList.add("bg-white", "dark:bg-cafe-800", "text-cafe-900", "dark:text-white", "shadow-sm");
+        btn.classList.remove("text-cafe-600", "dark:text-cafe-300");
+
+        ["interview", "glossary", "quiz"].forEach(t => {
+          document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== target);
+        });
+      });
+    });
+
+    document.querySelectorAll(".filter-pill").forEach(pill => {
+      pill.addEventListener("click", () => {
+        activeFilter = pill.getAttribute("data-filter");
+        document.querySelectorAll(".filter-pill").forEach(p => {
+          const isActive = p === pill;
+          p.className = isActive
+            ? "filter-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition bg-cafe-800 text-white dark:bg-cafe-300 dark:text-cafe-950 shadow-sm"
+            : "filter-pill shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold transition bg-white dark:bg-cafe-900 text-cafe-700 dark:text-cafe-300 border border-cafe-200 dark:border-cafe-800 hover:bg-cafe-100 dark:hover:bg-cafe-800";
+        });
+        isPlayingAll = false;
+        window.speechSynthesis.cancel();
+        updatePlayAllBtn();
+        renderQA();
+      });
+    });
+
+    document.getElementById("toggleHintsBtn").addEventListener("click", () => {
+      showHints = !showHints;
+      document.querySelectorAll(".spanish-hint").forEach(el => el.classList.toggle("hidden", !showHints));
+      document.getElementById("hintsLabel").textContent = showHints ? "Hide Spanish Hints" : "Show Spanish Hints";
+    });
+
+    document.getElementById("fontIncBtn").addEventListener("click", () => {
+      currentFontSize = Math.min(21, currentFontSize + 1);
+      renderQA();
+    });
+
+    document.getElementById("fontDecBtn").addEventListener("click", () => {
+      currentFontSize = Math.max(13, currentFontSize - 1);
+      renderQA();
+    });
+
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      document.documentElement.classList.toggle("dark");
+      const isDark = document.documentElement.classList.contains("dark");
+      document.getElementById("themeIcon").textContent = isDark ? "☀️" : "🌙";
+    });
+
+    window.addEventListener("scroll", () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = docHeight > 0 ? Math.min(100, (scrollTop / docHeight) * 100) : 0;
+      document.getElementById("progressBar").style.width = `${pct}%`;
+    });
+
+    // Initialize App
+    renderQA();
+    renderGlossary();
+    renderQuiz();
+  </script>
+  
+<a class="nav-btn anterior" href="2.html" aria-label="Página anterior">← Anterior</a>
+<a class="nav-btn posterior" href="" aria-label="Página siguiente">Posterior →</a>
+
+<style>
+  .nav-btn {
+    position: fixed;
+    bottom: 20px;
+    z-index: 1000;
+    padding: 12px 20px;
+    border-radius: 999px;
+    background: #222;
+    color: white;
+    font: bold 16px sans-serif;
+    text-decoration: none;
+    box-shadow: 0 4px 12px #0004;
+    transition: background .2s, transform .2s;
+  }
+
+  .nav-btn:hover {
+    background: #444;
+    transform: translateY(-3px);
+  }
+
+  .anterior { left: 20px; }
+  .posterior { right: 20px; }
+</style>
+
+
+</body>
+</html>
