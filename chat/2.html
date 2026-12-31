@@ -836,5 +836,34 @@
     renderGlossary();
     renderQuiz();
   </script>
+  
+<a class="nav-btn anterior" href="1.html" aria-label="Página anterior">← Anterior</a>
+<a class="nav-btn posterior" href="" aria-label="Página siguiente">Posterior →</a>
+
+<style>
+  .nav-btn {
+    position: fixed;
+    bottom: 20px;
+    z-index: 1000;
+    padding: 12px 20px;
+    border-radius: 999px;
+    background: #222;
+    color: white;
+    font: bold 16px sans-serif;
+    text-decoration: none;
+    box-shadow: 0 4px 12px #0004;
+    transition: background .2s, transform .2s;
+  }
+
+  .nav-btn:hover {
+    background: #444;
+    transform: translateY(-3px);
+  }
+
+  .anterior { left: 20px; }
+  .posterior { right: 20px; }
+</style>
+  
+  
 </body>
 </html>
